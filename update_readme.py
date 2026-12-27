@@ -61,6 +61,15 @@ notion_query = requests.post(
     headers=notion_headers,
     json={},
 )
+# 3. Sincroniza os repositórios do GitHub -> Notion (sem duplicar)
+notion_query = requests.post(
+    f"https://api.notion.com/v1/databases/{DATABASE_ID}/query",
+    headers=notion_headers,
+    json={},
+)
+if not notion_query.ok:
+    print("ERRO NOTION:", notion_query.text)
+notion_query.raise_for_status()
 notion_query.raise_for_status()
 
 existing_urls = {}
