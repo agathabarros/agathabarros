@@ -5,11 +5,11 @@ GITHUB_USER = "agathabarros"
 TOPIC_FILTER = "portfolio"  # Tag que você coloca nos repos que quer no portfólio
 
 NOTION_TOKEN = os.environ["NOTION_TOKEN"]
-DATABASE_ID = os.environ["NOTION_DATABASE_ID"]
+DATA_SOURCE_ID = "2447941d-c3d6-80c6-9756-000bacf10d38"  # Projetos e Cursos
 
 notion_headers = {
     "Authorization": f"Bearer {NOTION_TOKEN}",
-    "Notion-Version": "2022-06-28",
+    "Notion-Version": "2025-09-03",
     "Content-Type": "application/json",
 }
 
@@ -57,19 +57,12 @@ with open("README.md", "w", encoding="utf-8") as f:
 
 # 3. Sincroniza os repositórios do GitHub -> Notion (sem duplicar)
 notion_query = requests.post(
-    f"https://api.notion.com/v1/databases/{DATABASE_ID}/query",
-    headers=notion_headers,
-    json={},
-)
-# 3. Sincroniza os repositórios do GitHub -> Notion (sem duplicar)
-notion_query = requests.post(
-    f"https://api.notion.com/v1/databases/{DATABASE_ID}/query",
+    f"https://api.notion.com/v1/data_sources/{DATA_SOURCE_ID}/query",
     headers=notion_headers,
     json={},
 )
 if not notion_query.ok:
-    print("ERRO NOTION:", notion_query.text)
-notion_query.raise_for_status()
+    print("ERRO NOTION QUERY:", notion_query.text)
 notion_query.raise_for_status()
 
 existing_urls = {}
@@ -93,15 +86,21 @@ for r in repos:
 
     if repo_url in existing_urls:
         page_id = existing_urls[repo_url]
-        requests.patch(
+        resp = requests.patch(
             f"https://api.notion.com/v1/pages/{page_id}",
             headers=notion_headers,
             json={"properties": properties},
-        ).raise_for_status()
+        )
     else:
-        requests.post(
+        resp = requests.post(
             "https://api.notion.com/v1/pages",
             headers=notion_headers,
-            json={"parent": {"database_id": DATABASE_ID}, "properties": properties},
-        ).raise_for_status()
-            
+            json={
+                "parent": {"type": "data_source_id", "data_source_id": DATA_SOURCE_ID},
+                "properties": properties,
+            },
+        )
+
+    if not resp.ok:
+        print(f"ERRO NOTION ({name}):", resp.text)
+    resp.raise_for_status()
