@@ -14,14 +14,16 @@ notion_headers = {
 }
 
 # 1. Busca seus repositórios públicos no GitHub com a tag "portfolio"
+# 1. Busca seus repositórios públicos no GitHub com a tag "portfolio"
+gh_headers = {
+    "Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}",
+    "Accept": "application/vnd.github+json",
+}
 gh_res = requests.get(
-    f"https://api.github.com/users/{GITHUB_USER}/repos?per_page=100&sort=updated"
+    f"https://api.github.com/users/{GITHUB_USER}/repos?per_page=100&sort=updated",
+    headers=gh_headers,
 )
 gh_res.raise_for_status()
-repos = [
-    r for r in gh_res.json()
-    if TOPIC_FILTER in r.get("topics", []) and not r.get("fork")
-]
 
 # 2. Atualiza o README.md do perfil do GitHub
 lines = ["## 🚀 Featured Projects (Auto-synced)\n"]
