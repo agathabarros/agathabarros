@@ -14,7 +14,6 @@ notion_headers = {
 }
 
 # 1. Busca seus repositórios públicos no GitHub com a tag "portfolio"
-# 1. Busca seus repositórios públicos no GitHub com a tag "portfolio"
 gh_headers = {
     "Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}",
     "Accept": "application/vnd.github+json",
@@ -24,6 +23,11 @@ gh_res = requests.get(
     headers=gh_headers,
 )
 gh_res.raise_for_status()
+
+repos = [
+    r for r in gh_res.json()
+    if TOPIC_FILTER in r.get("topics", []) and not r.get("fork")
+]
 
 # 2. Atualiza o README.md do perfil do GitHub
 lines = ["## 🚀 Featured Projects (Auto-synced)\n"]
@@ -79,7 +83,6 @@ for r in repos:
         properties["Resumo EN"] = {"rich_text": [{"text": {"content": desc}}]}
 
     if repo_url in existing_urls:
-        # Atualiza projeto já existente no Notion
         page_id = existing_urls[repo_url]
         requests.patch(
             f"https://api.notion.com/v1/pages/{page_id}",
@@ -87,9 +90,5 @@ for r in repos:
             json={"properties": properties},
         ).raise_for_status()
     else:
-        # Cria projeto novo no Notion
         requests.post(
-            "https://api.notion.com/v1/pages",
-            headers=notion_headers,
-            json={"parent": {"database_id": DATABASE_ID}, "properties": properties},
-        ).raise_for_status()
+            "
