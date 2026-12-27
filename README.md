@@ -1,37 +1,45 @@
-# Hey there! 👋
+# Hi, I'm Ágatha Barros 👋
 
-<img src="https://github.com/agathabarros/agathabarros/assets/101367759/3674c3a4-addf-4eab-8482-f13213dafc71" width="200" height="200" align="right"> 
+<img src="https://github.com/agathabarros/agathabarros/assets/101367759/3674c3a4-addf-4eab-8482-f13213dafc71" width="190" height="190" align="right">
 
+**Marketing Data Analyst** focused on turning raw data into automated workflows, actionable insights, and scalable **data products**.
 
-<br>
-I'm Ágatha, a passionate data analyst and aspiring software developer.<br>
-Welcome to my GitHub repository, where I showcase my projects,<br>
-skills, and journey in the world of technology. <br>
+- 🔭 Currently working with **Marketing Analytics, Automation & Cloud Data Products** (AWS)
+- 🌱 Deepening my skills in **Analytics Engineering** and data product architecture
+- 🎓 B.A. in Business Administration (UERJ) | Former Software Engineering student at **42 Porto**
+- 🌍 Open to **international remote opportunities** and freelance data projects
 
+---
 
+### 💻 Tech Stack
 
-## About Me
-- 📚 Finalist in Administration at UERJ
-- 🌍 Seeking experiences in tech
+- **Languages & Querying:** `Python (Pandas, NumPy, SciPy)` · `SQL` · `DuckDB` · `Google Apps Script`
+- **Cloud & Data Platforms:** `AWS (SageMaker, Athena, QuickSight)` · `Google BigQuery`
+- **BI & Visualization:** `Power BI` · `Looker Studio` · `Tableau` · `Amazon QuickSight`
+- **Automation & Tools:** `Git` · `GitHub Actions` · `Power Automate` · `Notion API`
 
-### 🚀 Professional Experience
+---
 
-1. **Multinational from Barcelona**: My second and final experience before moving to Portugal was at a multinational company based in Barcelona. There, I was exposed to the processes of launching major international brands. I was fascinated by the opportunities in the technology field, especially when developing an internal project, where I realized the need for a more technological approach in the internal processes of large companies.
+<!-- PROJECTS:START -->
+## 🚀 Featured Projects (Auto-synced from Notion)
 
-2. **Banking Institution**: In my first internship, I worked at a banking institution, where I had the chance to be involved in account opening and meticulous document analysis, essential activities for credit analysis.
+*Projects will appear here automatically once the Notion sync workflow runs.*
+<!-- PROJECTS:END -->
 
-### 💻 Technical Skills
+---
 
-I'm studying and developing skills in various areas, including:
+### 📈 Experience Highlights
 
-- **Programming Languages**: Python, SQL, C, R
-- **Data Visualization and Analysis**: Power Apps, Power BI, Excel
+- **Marketing Data Analyst @ Grupo OLX** — Funnel investigations, data solutions, and cloud migrations supporting CRM, SEO, and Branding teams (AWS Athena, SageMaker, QuickSight).
+- **Martech & Data Intern @ Época Cosméticos / Estante Virtual (Magalu)** — Built BigQuery pipelines, BI dashboards, and Apps Script automations that cut daily reporting time from 1h to under 10 minutes.
+- **Software Development @ 42 Porto** — Peer-to-peer engineering curriculum focused on algorithms, C, and problem-solving.
 
-### 📧 Contact
+---
 
-<p align="center">
-  <a href="https://instagram.com/_agatha_barros" target="_blank"><img src="https://img.shields.io/badge/-Instagram-%23E4405F?style=for-the-badge&logo=instagram&logoColor=white" target="_blank"></a>
-  <a href = "mailto:agathabarros@gmail.com"><img src="https://img.shields.io/badge/-Gmail-%23333?style=for-the-badge&logo=gmail&logoColor=white" target="_blank"></a>
-  <a href="https://www.linkedin.com/in/agathabarros" target="_blank"><img src="https://img.shields.io/badge/-LinkedIn-%230077B5?style=for-the-badge&logo=linkedin&logoColor=white" target="_blank"></a> 
+### 📫 Let's Connect
+
+<p align="left">
+  <a href="https://www.linkedin.com/in/agathabarros" target="_blank"><img src="https://img.shields.io/badge/-LinkedIn-%230077B5?style=for-the-badge&logo=linkedin&logoColor=white"></a>
+  <a href="https://beacons.ai/agathabarros/home" target="_blank"><img src="https://img.shields.io/badge/-Portfolio%20Hub-%23000000?style=for-the-badge&logo=notion&logoColor=white"></a>
+  <a href="mailto:agathabarros@gmail.com"><img src="https://img.shields.io/badge/-Gmail-%23D14836?style=for-the-badge&logo=gmail&logoColor=white"></a>
 </p>
-
