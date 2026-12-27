@@ -21,9 +21,9 @@
 ---
 
 <!-- PROJECTS:START -->
-## 🚀 Featured Projects (Auto-synced from Notion)
+## 🚀 Featured Projects (Auto-synced)
 
-*Projects will appear here automatically once the Notion sync workflow runs.*
+*Add the `portfolio` topic to any public repository to show it here.*
 <!-- PROJECTS:END -->
 
 ---
