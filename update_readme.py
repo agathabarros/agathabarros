@@ -91,4 +91,8 @@ for r in repos:
         ).raise_for_status()
     else:
         requests.post(
+            "https://api.notion.com/v1/pages",
+            headers=notion_headers,
+            json={"parent": {"database_id": DATABASE_ID}, "properties": properties},
+        ).raise_for_status()
             
