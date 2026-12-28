@@ -40,16 +40,55 @@ def commit_file(repo_name, file_path, content, message, sha=None):
     resp.raise_for_status()
 
 
+GEMINI_MODEL = None
+
+
+def get_available_model():
+    """Consulta a API e escolhe automaticamente um modelo Flash disponível para a sua chave."""
+    global GEMINI_MODEL
+    if GEMINI_MODEL:
+        return GEMINI_MODEL
+
+    res = requests.get(
+        f"https://generativelanguage.googleapis.com/v1beta/models?key={GEMINI_API_KEY}",
+        timeout=30,
+    )
+    if not res.ok:
+        print("ERRO AO LISTAR MODELOS:", res.text)
+    res.raise_for_status()
+
+    valid = [
+        m["name"] for m in res.json().get("models", [])
+        if "generateContent" in m.get("supportedGenerationMethods", [])
+    ]
+
+    for preferred in ("flash", "pro"):
+        for name in valid:
+            if preferred in name.lower():
+                GEMINI_MODEL = name  # já vem no formato "models/gemini-..."
+                print(f"Usando modelo Gemini: {GEMINI_MODEL}")
+                return GEMINI_MODEL
+
+    if valid:
+        GEMINI_MODEL = valid[0]
+        print(f"Usando modelo Gemini: {GEMINI_MODEL}")
+        return GEMINI_MODEL
+
+    raise RuntimeError("Nenhum modelo compatível encontrado para esta GEMINI_API_KEY.")
+
+
 def call_gemini(prompt):
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}"
+    model_name = get_available_model()
+    url = f"https://generativelanguage.googleapis.com/v1beta/{model_name}:generateContent?key={GEMINI_API_KEY}"
     res = requests.post(
         url,
         json={"contents": [{"parts": [{"text": prompt}]}]},
         timeout=60,
     )
+    if not res.ok:
+        print("ERRO GEMINI:", res.text)
     res.raise_for_status()
     return res.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
-
 
 def get_repo_context(repo_name):
     """Lista arquivos do repositório e lê trechos dos principais códigos."""
