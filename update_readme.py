@@ -13,7 +13,7 @@ notion_headers = {
     "Content-Type": "application/json",
 }
 
-# Mapeamento: tag do GitHub -> (Título no README, Nome da Categoria no Notion)
+# Mapeamento: Categoria do GitHub -> (Título no README, Nome da Categoria no Notion)
 PILLARS = {
     "analytics": ("### 📊 Data Analytics & BI", "Data Analytics"),
     "automation": ("### ⚙️ Automation & Data Products", "Automation"),
