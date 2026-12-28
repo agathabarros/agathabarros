@@ -1,4 +1,5 @@
 import os
+import re
 import requests
 
 GITHUB_USER = "agathabarros"
@@ -13,18 +14,182 @@ notion_headers = {
     "Content-Type": "application/json",
 }
 
-# Mapeamento: Categoria do GitHub -> (Título no README, Nome da Categoria no Notion)
+gh_headers = {
+    "Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}",
+    "Accept": "application/vnd.github+json",
+}
+
+# Mapeamento: tag do GitHub -> (Título no README, Nome da Categoria no Notion)
 PILLARS = {
     "analytics": ("### 📊 Data Analytics & BI", "Data Analytics"),
     "automation": ("### ⚙️ Automation & Data Products", "Automation"),
     "app": ("### 💻 Apps & Engineering", "Apps & Engineering"),
 }
 
+
+def fetch_repo_readme(repo_name):
+    """Busca o README.md bruto de um repositório no GitHub."""
+    headers = {**gh_headers, "Accept": "application/vnd.github.raw+json"}
+    res = requests.get(
+        f"https://api.github.com/repos/{GITHUB_USER}/{repo_name}/readme",
+        headers=headers,
+    )
+    if res.status_code == 200:
+        return res.text
+    return ""
+
+
+def clean_inline_md(text):
+    """Remove formatações HTML/markdown simples para ficar limpo no Notion."""
+    text = re.sub(r"<[^>]+>", "", text)  # remove tags HTML
+    text = re.sub(r"!\[[^\]]*\]\([^)]+\)", "", text)  # remove imagens markdown
+    text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r"\1 (\2)", text)  # [texto](url) -> texto (url)
+    text = re.sub(r"[*_`]", "", text)
+    return text.strip()
+
+
+def markdown_to_notion_blocks(md_text):
+    """Converte um README em Markdown para blocos nativos do Notion."""
+    blocks = [
+        {
+            "object": "block",
+            "type": "callout",
+            "callout": {
+                "icon": {"type": "emoji", "emoji": "🔄"},
+                "rich_text": [
+                    {
+                        "type": "text",
+                        "text": {"content": "README sincronizado automaticamente do GitHub. Edite no repositório para atualizar aqui."},
+                    }
+                ],
+            },
+        }
+    ]
+
+    if not md_text.strip():
+        blocks.append({
+            "object": "block",
+            "type": "paragraph",
+            "paragraph": {
+                "rich_text": [{"type": "text", "text": {"content": "Este repositório ainda não possui um README.md."}}]
+            },
+        })
+        return blocks
+
+    in_code_block = False
+    code_lines = []
+
+    for raw_line in md_text.splitlines():
+        line = raw_line.rstrip()
+
+        # Blocos de código ```
+        if line.strip().startswith("```"):
+            if in_code_block:
+                code_content = "\n".join(code_lines)[:1950]
+                if code_content.strip():
+                    blocks.append({
+                        "object": "block",
+                        "type": "code",
+                        "code": {
+                            "language": "plain text",
+                            "rich_text": [{"type": "text", "text": {"content": code_content}}],
+                        },
+                    })
+                code_lines = []
+                in_code_block = False
+            else:
+                in_code_block = True
+            continue
+
+        if in_code_block:
+            code_lines.append(line)
+            continue
+
+        stripped = line.strip()
+        if not stripped:
+            continue
+
+        # Divisor ---
+        if stripped in ("---", "***", "___"):
+            blocks.append({"object": "block", "type": "divider", "divider": {}})
+            continue
+
+        # Títulos (#, ##, ###)
+        if stripped.startswith("### "):
+            content = clean_inline_md(stripped[4:])[:1950]
+            if content:
+                blocks.append({
+                    "object": "block",
+                    "type": "heading_3",
+                    "heading_3": {"rich_text": [{"type": "text", "text": {"content": content}}]},
+                })
+        elif stripped.startswith("## "):
+            content = clean_inline_md(stripped[3:])[:1950]
+            if content:
+                blocks.append({
+                    "object": "block",
+                    "type": "heading_2",
+                    "heading_2": {"rich_text": [{"type": "text", "text": {"content": content}}]},
+                })
+        elif stripped.startswith("# "):
+            content = clean_inline_md(stripped[2:])[:1950]
+            if content:
+                blocks.append({
+                    "object": "block",
+                    "type": "heading_1",
+                    "heading_1": {"rich_text": [{"type": "text", "text": {"content": content}}]},
+                })
+        # Listas com marcador (- ou *)
+        elif stripped.startswith(("- ", "* ")):
+            content = clean_inline_md(stripped[2:])[:1950]
+            if content:
+                blocks.append({
+                    "object": "block",
+                    "type": "bulleted_list_item",
+                    "bulleted_list_item": {"rich_text": [{"type": "text", "text": {"content": content}}]},
+                })
+        # Parágrafo comum
+        else:
+            content = clean_inline_md(stripped)[:1950]
+            if content:
+                blocks.append({
+                    "object": "block",
+                    "type": "paragraph",
+                    "paragraph": {"rich_text": [{"type": "text", "text": {"content": content}}]},
+                })
+
+    return blocks
+
+
+def sync_page_body(page_id, md_text):
+    """Limpa o corpo antigo da página no Notion e insere o README atualizado."""
+    # 1. Busca blocos atuais da página e remove
+    children_res = requests.get(
+        f"https://api.notion.com/v1/blocks/{page_id}/children?page_size=100",
+        headers=notion_headers,
+    )
+    if children_res.ok:
+        for block in children_res.json().get("results", []):
+            requests.delete(
+                f"https://api.notion.com/v1/blocks/{block['id']}",
+                headers=notion_headers,
+            )
+
+    # 2. Insere os novos blocos em lotes de até 100 (limite da API do Notion)
+    new_blocks = markdown_to_notion_blocks(md_text)
+    for i in range(0, len(new_blocks), 100):
+        batch = new_blocks[i : i + 100]
+        resp = requests.patch(
+            f"https://api.notion.com/v1/blocks/{page_id}/children",
+            headers=notion_headers,
+            json={"children": batch},
+        )
+        if not resp.ok:
+            print(f"ERRO BLOCOS NOTION ({page_id}):", resp.text)
+        resp.raise_for_status()
+
+
 # 1. Busca repositórios públicos no GitHub com a tag "portfolio"
-gh_headers = {
-    "Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}",
-    "Accept": "application/vnd.github+json",
-}
 gh_res = requests.get(
     f"https://api.github.com/users/{GITHUB_USER}/repos?per_page=100&sort=updated",
     headers=gh_headers,
@@ -36,7 +201,7 @@ repos = [
     if TOPIC_FILTER in r.get("topics", []) and not r.get("fork")
 ]
 
-# 2. Agrupa os repositórios por pilar para o README.md
+# 2. Agrupa os repositórios por pilar para o README.md do perfil
 grouped = {key: [] for key in PILLARS}
 grouped["other"] = []
 
@@ -91,7 +256,7 @@ after = readme.split(end_marker)[1]
 with open("README.md", "w", encoding="utf-8") as f:
     f.write(f"{before}{start_marker}\n{projects_md}\n{end_marker}{after}")
 
-# 3. Sincroniza GitHub -> Notion (sem duplicar e com Categoria)
+# 3. Sincroniza GitHub -> Notion (propriedades + corpo do README)
 notion_query = requests.post(
     f"https://api.notion.com/v1/data_sources/{DATA_SOURCE_ID}/query",
     headers=notion_headers,
@@ -149,3 +314,8 @@ for r in repos:
     if not resp.ok:
         print(f"ERRO NOTION ({name}):", resp.text)
     resp.raise_for_status()
+
+    # Atualiza o corpo da página no Notion com o README.md do repositório
+    page_id = resp.json()["id"]
+    readme_md = fetch_repo_readme(r["name"])
+    sync_page_body(page_id, readme_md)
