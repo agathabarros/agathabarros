@@ -78,17 +78,21 @@ def upload_to_github(repo_name, file_path, content_bytes, message):
 
 
 def fetch_all_blocks(block_id):
-    """Busca todos os blocos de uma página do Notion (com paginação)."""
+    """Busca todos os blocos da página, entrando em colunas, toggles e callouts."""
     blocks = []
     cursor = None
     while True:
-        url = f"https://api.notion.com/v1/blocks/{block_id}/children?page_size=100"
+        url = f"[https://api.notion.com/v1/blocks/](https://api.notion.com/v1/blocks/){block_id}/children?page_size=100"
         if cursor:
             url += f"&start_cursor={cursor}"
         res = requests.get(url, headers=notion_headers)
         res.raise_for_status()
         data = res.json()
-        blocks.extend(data.get("results", []))
+        for b in data.get("results", []):
+            blocks.append(b)
+            # Se o bloco tem filhos (ex: column_list, column, toggle, callout), busca dentro dele
+            if b.get("has_children") and b.get("type") not in ("child_page", "child_database"):
+                blocks.extend(fetch_all_blocks(b["id"]))
         if not data.get("has_more"):
             break
         cursor = data.get("next_cursor")
