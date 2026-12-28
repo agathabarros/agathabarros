@@ -1,0 +1,19 @@
+name: Create GitHub Repos from Notion
+
+on:
+  workflow_dispatch:
+
+jobs:
+  create-repos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests
+      - name: Create repos from Notion
+        env:
+          GH_PAT: ${{ secrets.GH_PAT }}
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+        run: python notion_to_github.py
