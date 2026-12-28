@@ -1,63 +1,49 @@
-# Hi, I'm Ágatha Barros 👋
+# Hi, I'm Agatha Barros 👋
 
-<img src="https://github.com/agathabarros/agathabarros/assets/101367759/3674c3a4-addf-4eab-8482-f13213dafc71" width="190" height="190" align="right">
+**Marketing Data Analyst** turning raw data into automated pipelines, data products, and clear business decisions.  
+Currently focused on **Marketing Analytics (CRM, SEO & Branding)**, **Cloud Data Migration (AWS)**, and **Analytics Engineering**.
 
-**Marketing Data Analyst** focused on turning raw data into automated workflows, actionable insights, and scalable **data products**.
-
-- 🔭 Currently working with **Marketing Analytics, Automation & Cloud Data Products** (AWS)
-- 🌱 Deepening my skills in **Analytics Engineering** and data product architecture
-- 🎓 B.A. in Business Administration (UERJ) | Former Software Engineering student at **42 Porto**
-- 🌍 Open to **international remote opportunities** and freelance data projects
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/SEU-LINKEDIN)
+[![Portfolio](https://img.shields.io/badge/Portfolio-000000?style=for-the-badge&logo=notion&logoColor=white)](https://SEU-LINK-BEACONS-OU-BENTO)
+[![Email](https://img.shields.io/badge/Email-EA4335?style=for-the-badge&logo=gmail&logoColor=white)](mailto:SEU-EMAIL)
 
 ---
 
-### 💻 Tech Stack
+### 💡 What I Build
+- **📊 Data Analytics & BI:** Funnel, retention, cohort, and marketing performance dashboards that drive revenue and growth decisions.
+- **⚙️ Automation & Data Products:** End-to-end data pipelines, automated reporting workflows, and self-service analytics tools.
+- **💻 Apps & Engineering:** Lightweight web apps and scripts built with Python, SQL, and modern cloud stacks.
 
-- **Languages & Querying:** `Python (Pandas, NumPy, SciPy)` · `SQL` · `DuckDB` · `Google Apps Script`
-- **Cloud & Data Platforms:** `AWS (SageMaker, Athena, QuickSight)` · `Google BigQuery`
-- **BI & Visualization:** `Power BI` · `Looker Studio` · `Tableau` · `Amazon QuickSight`
-- **Automation & Tools:** `Git` · `GitHub Actions` · `Power Automate` · `Notion API`
+---
+
+### 🛠️ Tech Stack
+
+**Data & Languages**  
+![SQL](https://img.shields.io/badge/SQL-4479A1?style=flat-square&logo=mysql&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![R](https://img.shields.io/badge/R-276DC3?style=flat-square&logo=r&logoColor=white)
+![C](https://img.shields.io/badge/C-A8B9CC?style=flat-square&logo=c&logoColor=black)
+
+**Cloud, Warehouses & Automation**  
+![AWS](https://img.shields.io/badge/AWS_Athena_%7C_SageMaker-232F3E?style=flat-square&logo=amazonaws&logoColor=white)
+![BigQuery](https://img.shields.io/badge/Google_BigQuery-669DF6?style=flat-square&logo=googlebigquery&logoColor=white)
+![DuckDB](https://img.shields.io/badge/DuckDB-FFF000?style=flat-square&logo=duckdb&logoColor=black)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white)
+![Apps Script](https://img.shields.io/badge/Google_Apps_Script-4285F4?style=flat-square&logo=google&logoColor=white)
+
+**BI & Visualization**  
+![Power BI](https://img.shields.io/badge/Power_BI-F2C811?style=flat-square&logo=powerbi&logoColor=black)
+![QuickSight](https://img.shields.io/badge/Amazon_QuickSight-FF9900?style=flat-square&logo=amazonaws&logoColor=white)
+![Looker Studio](https://img.shields.io/badge/Looker_Studio-4285F4?style=flat-square&logo=looker&logoColor=white)
+![Tableau](https://img.shields.io/badge/Tableau-E97627?style=flat-square&logo=tableau&logoColor=white)
 
 ---
 
 <!-- PROJECTS:START -->
-## 🚀 Featured Projects (Auto-synced)
-
-### 📊 Data Analytics & BI
-- **[Analise Diagnostica De Churn De Clientes Google Merchandise Store](https://github.com/agathabarros/analise-diagnostica-de-churn-de-clientes-google-merchandise-store)**   
-  Análise Diagnóstica de Churn de Clientes – Google Merchandise Store — Data & Automation project.
-- **[Report Midia](https://github.com/agathabarros/report-midia)**   
-  Report Mídia — Data & Automation project.
-- **[Uma Analise De Dados Sobre Hype E Inovacao No Mercado De Wellness](https://github.com/agathabarros/uma-analise-de-dados-sobre-hype-e-inovacao-no-mercado-de-wellness)**   
-  Uma Análise de Dados sobre Hype e Inovação no Mercado de Wellness — Data & Automation project.
-- **[Abtest](https://github.com/agathabarros/ABTest)**   
-  Data & Automation project.
-- **[Olist Project](https://github.com/agathabarros/olist_project)**   
-  Data & Automation project.
-
-### ⚙️ Automation & Data Products
-- **[Indicator Automation](https://github.com/agathabarros/indicator_automation)**   
-  Data & Automation project.
-
-### 💻 Apps & Engineering
-- **[Philosophers](https://github.com/agathabarros/philosophers)**   
-  Data & Automation project.
 <!-- PROJECTS:END -->
 
 ---
 
-### 📈 Experience Highlights
-
-- **Marketing Data Analyst @ Grupo OLX** — Funnel investigations, data solutions, and cloud migrations supporting CRM, SEO, and Branding teams (AWS Athena, SageMaker, QuickSight).
-- **Martech & Data Intern @ Época Cosméticos / Estante Virtual (Magalu)** — Built BigQuery pipelines, BI dashboards, and Apps Script automations that cut daily reporting time from 1h to under 10 minutes.
-- **Software Development @ 42 Porto** — Peer-to-peer engineering curriculum focused on algorithms, C, and problem-solving.
-
----
-
-### 📫 Let's Connect
-
-<p align="left">
-  <a href="https://www.linkedin.com/in/agathabarros" target="_blank"><img src="https://img.shields.io/badge/-LinkedIn-%230077B5?style=for-the-badge&logo=linkedin&logoColor=white"></a>
-  <a href="https://beacons.ai/agathabarros/home" target="_blank"><img src="https://img.shields.io/badge/-Portfolio%20Hub-%23000000?style=for-the-badge&logo=notion&logoColor=white"></a>
-  <a href="mailto:agathabarros@gmail.com"><img src="https://img.shields.io/badge/-Gmail-%23D14836?style=for-the-badge&logo=gmail&logoColor=white"></a>
-</p>
+### 🌍 Background & Focus
+- 🎓 B.A. in Business Administration (UERJ) | Academic Mobility at University of Porto | Software Engineering fundamentals at **42 Porto**.
+- 🇧🇷 Based in Rio de Janeiro, Brazil — open to **global remote** collaborations and freelance analytics projects.
