@@ -44,7 +44,7 @@ GEMINI_MODEL = None
 
 
 def get_available_model():
-    """Consulta a API e escolhe automaticamente um modelo Flash disponível para a sua chave."""
+    """Consulta a API e escolhe automaticamente um modelo de TEXTO disponível."""
     global GEMINI_MODEL
     if GEMINI_MODEL:
         return GEMINI_MODEL
@@ -57,15 +57,18 @@ def get_available_model():
         print("ERRO AO LISTAR MODELOS:", res.text)
     res.raise_for_status()
 
+    # Ignora modelos de áudio, imagem, embedding ou uso específico
+    blocked = ("tts", "audio", "image", "vision", "embedding", "aqa", "robotics", "computer")
     valid = [
         m["name"] for m in res.json().get("models", [])
         if "generateContent" in m.get("supportedGenerationMethods", [])
+        and not any(b in m["name"].lower() for b in blocked)
     ]
 
     for preferred in ("flash", "pro"):
         for name in valid:
             if preferred in name.lower():
-                GEMINI_MODEL = name  # já vem no formato "models/gemini-..."
+                GEMINI_MODEL = name
                 print(f"Usando modelo Gemini: {GEMINI_MODEL}")
                 return GEMINI_MODEL
 
@@ -74,7 +77,7 @@ def get_available_model():
         print(f"Usando modelo Gemini: {GEMINI_MODEL}")
         return GEMINI_MODEL
 
-    raise RuntimeError("Nenhum modelo compatível encontrado para esta GEMINI_API_KEY.")
+    raise RuntimeError("Nenhum modelo de texto compatível encontrado.")
 
 
 def call_gemini(prompt):
