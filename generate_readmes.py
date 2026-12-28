@@ -85,17 +85,26 @@ def call_gemini(prompt, max_retries=4):
     url = f"https://generativelanguage.googleapis.com/v1beta/{model_name}:generateContent?key={GEMINI_API_KEY}"
 
     for attempt in range(1, max_retries + 1):
-        res = requests.post(
-            url,
-            json={"contents": [{"parts": [{"text": prompt}]}]},
-            timeout=60,
-        )
+        try:
+            res = requests.post(
+                url,
+                json={"contents": [{"parts": [{"text": prompt}]}]},
+                timeout=90,
+            )
+        except requests.exceptions.RequestException as e:
+            if attempt < max_retries:
+                wait = attempt * 10
+                print(f"Timeout/erro de conexão ({e}). Tentando em {wait}s ({attempt}/{max_retries})...")
+                time.sleep(wait)
+                continue
+            raise
+
         if res.ok:
             return res.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
 
         if res.status_code in (429, 500, 503) and attempt < max_retries:
             wait = attempt * 10
-            print(f"Gemini ocupado (HTTP {res.status_code}). Tentando novamente em {wait}s ({attempt}/{max_retries})...")
+            print(f"Gemini ocupado (HTTP {res.status_code}). Tentando em {wait}s ({attempt}/{max_retries})...")
             time.sleep(wait)
             continue
 
@@ -103,15 +112,11 @@ def call_gemini(prompt, max_retries=4):
         res.raise_for_status()
 
 def detect_language(text):
-    """Detecta se o README está em Português (PT) ou Inglês (EN)."""
-    prompt = f"""Detect the primary language of the following Markdown text.
-Reply with ONLY two letters: PT (if Portuguese) or EN (if English).
-
-Text:
-{text[:1000]}"""
-    lang = call_gemini(prompt).upper()
-    return "PT" if "PT" in lang else "EN"
-
+    """Detecta PT vs EN localmente sem consumir chamada da API."""
+    sample = f" {text[:1500].lower()} "
+    pt_markers = (" para ", " com ", " dados ", " projeto ", " análise ", " como ", " não ", "ção", "ões", " objetivo ")
+    hits = sum(1 for m in pt_markers if m in sample)
+    return "PT" if hits >= 2 else "EN"
 
 def generate_readme_en(repo, context):
     prompt = f"""You are a Senior Data & Analytics Engineer writing a concise, recruiter-ready GitHub README.md in English.
