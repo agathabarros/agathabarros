@@ -1,4 +1,5 @@
 import os
+import time
 import base64
 import requests
 
@@ -65,7 +66,7 @@ def get_available_model():
         and not any(b in m["name"].lower() for b in blocked)
     ]
 
-    for preferred in ("flash", "pro"):
+    for preferred in ("flash-lite", "flash", "pro")::
         for name in valid:
             if preferred in name.lower():
                 GEMINI_MODEL = name
