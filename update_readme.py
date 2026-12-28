@@ -162,20 +162,23 @@ def markdown_to_notion_blocks(md_text):
 
 
 def sync_page_body(page_id, md_text):
-    """Limpa o corpo antigo da página no Notion e insere o README atualizado."""
-    # 1. Busca blocos atuais da página e remove
+    """Insere o README do GitHub apenas se a página no Notion estiver vazia."""
     children_res = requests.get(
-        f"https://api.notion.com/v1/blocks/{page_id}/children?page_size=100",
+        f"https://api.notion.com/v1/blocks/{page_id}/children?page_size=10",
         headers=notion_headers,
     )
     if children_res.ok:
-        for block in children_res.json().get("results", []):
-            requests.delete(
-                f"https://api.notion.com/v1/blocks/{block['id']}",
-                headers=notion_headers,
-            )
+        existing_blocks = children_res.json().get("results", [])
+        # Ignora se a página já tiver qualquer bloco que não seja um parágrafo em branco
+        has_content = any(
+            not (b.get("type") == "paragraph" and not b.get("paragraph", {}).get("rich_text"))
+            for b in existing_blocks
+        )
+        if has_content:
+            print(f"Página {page_id} já tem conteúdo no Notion. Pulando README...")
+            return
 
-    # 2. Insere os novos blocos em lotes de até 100 (limite da API do Notion)
+    # Se estiver vazia, insere o README do GitHub em lotes de até 100 blocos
     new_blocks = markdown_to_notion_blocks(md_text)
     for i in range(0, len(new_blocks), 100):
         batch = new_blocks[i : i + 100]
