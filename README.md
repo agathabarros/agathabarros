@@ -23,7 +23,19 @@
 <!-- PROJECTS:START -->
 ## 🚀 Featured Projects (Auto-synced)
 
-*Add the `portfolio` topic to any public repository to show it here.*
+### 📊 Data Analytics & BI
+- **[Abtest](https://github.com/agathabarros/ABTest)**   
+  Data & Automation project.
+- **[Olist Project](https://github.com/agathabarros/olist_project)**   
+  Data & Automation project.
+
+### ⚙️ Automation & Data Products
+- **[Indicator Automation](https://github.com/agathabarros/indicator_automation)**   
+  Data & Automation project.
+
+### 💻 Apps & Engineering
+- **[Philosophers](https://github.com/agathabarros/philosophers)**   
+  Data & Automation project.
 <!-- PROJECTS:END -->
 
 ---
