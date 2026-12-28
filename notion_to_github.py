@@ -77,22 +77,22 @@ def upload_to_github(repo_name, file_path, content_bytes, message):
     resp.raise_for_status()
 
 
-def fetch_all_blocks(block_id):
-    """Busca todos os blocos da página, entrando em colunas, toggles e callouts."""
+def fetch_all_blocks(block_id, depth=0):
+    """Busca todos os blocos da página recursivamente, mantendo o nível de indentação."""
     blocks = []
     cursor = None
     while True:
-        url = f"[https://api.notion.com/v1/blocks/](https://api.notion.com/v1/blocks/){block_id}/children?page_size=100"
+        url = f"https://api.notion.com/v1/blocks/{block_id}/children?page_size=100"
         if cursor:
             url += f"&start_cursor={cursor}"
         res = requests.get(url, headers=notion_headers)
         res.raise_for_status()
         data = res.json()
         for b in data.get("results", []):
+            b["_depth"] = depth
             blocks.append(b)
-            # Se o bloco tem filhos (ex: column_list, column, toggle, callout), busca dentro dele
             if b.get("has_children") and b.get("type") not in ("child_page", "child_database"):
-                blocks.extend(fetch_all_blocks(b["id"]))
+                blocks.extend(fetch_all_blocks(b["id"], depth + 1))
         if not data.get("has_more"):
             break
         cursor = data.get("next_cursor")
@@ -100,7 +100,7 @@ def fetch_all_blocks(block_id):
 
 
 def extract_notion_content(page_id, repo_name):
-    """Converte os blocos do Notion em Markdown e sobe imagens/arquivos para assets/."""
+    """Converte blocos do Notion em Markdown e sobe imagens/arquivos para assets/."""
     blocks = fetch_all_blocks(page_id)
     md_lines = []
     asset_count = 0
@@ -108,6 +108,7 @@ def extract_notion_content(page_id, repo_name):
     for b in blocks:
         btype = b.get("type")
         data = b.get(btype, {})
+        indent = "  " * b.get("_depth", 0)
 
         if btype == "heading_1":
             md_lines.append(f"# {rich_text_to_md(data.get('rich_text', []))}\n")
@@ -115,14 +116,16 @@ def extract_notion_content(page_id, repo_name):
             md_lines.append(f"## {rich_text_to_md(data.get('rich_text', []))}\n")
         elif btype == "heading_3":
             md_lines.append(f"### {rich_text_to_md(data.get('rich_text', []))}\n")
+        elif btype == "toggle":
+            md_lines.append(f"### ▸ {rich_text_to_md(data.get('rich_text', []))}\n")
         elif btype == "paragraph":
             txt = rich_text_to_md(data.get("rich_text", []))
             if txt.strip():
-                md_lines.append(f"{txt}\n")
+                md_lines.append(f"{indent}{txt}\n")
         elif btype == "bulleted_list_item":
-            md_lines.append(f"- {rich_text_to_md(data.get('rich_text', []))}")
+            md_lines.append(f"{indent}- {rich_text_to_md(data.get('rich_text', []))}")
         elif btype == "numbered_list_item":
-            md_lines.append(f"1. {rich_text_to_md(data.get('rich_text', []))}")
+            md_lines.append(f"{indent}1. {rich_text_to_md(data.get('rich_text', []))}")
         elif btype == "quote":
             md_lines.append(f"> {rich_text_to_md(data.get('rich_text', []))}\n")
         elif btype == "callout":
@@ -138,8 +141,6 @@ def extract_notion_content(page_id, repo_name):
             file_url = data.get(file_type, {}).get("url") if file_type else None
             if not file_url:
                 continue
-
-            # Baixa o arquivo do Notion e sobe para assets/ no GitHub
             try:
                 dl = requests.get(file_url, timeout=30)
                 dl.raise_for_status()
@@ -148,9 +149,7 @@ def extract_notion_content(page_id, repo_name):
                 ext = os.path.splitext(path_name)[1] or (".png" if btype == "image" else ".pdf")
                 filename = f"asset_{asset_count}{ext}"
                 gh_path = f"assets/{filename}"
-
                 upload_to_github(repo_name, gh_path, dl.content, f"assets: add {filename} from Notion")
-
                 if btype == "image":
                     md_lines.append(f"![{filename}]({gh_path})\n")
                 else:
@@ -160,10 +159,13 @@ def extract_notion_content(page_id, repo_name):
         elif btype in ("embed", "bookmark", "link_preview"):
             link_url = data.get("url")
             if link_url:
-                label = "Google Sheets / External Resource" if "google.com" in link_url else "External Link"
+                label = "Google Sheets / Drive Template" if "google.com" in link_url else "External Link"
                 md_lines.append(f"🔗 [{label}]({link_url})\n")
+        else:
+            print(f"Bloco ignorado ({btype})")
 
     return "\n".join(md_lines).strip()
+
 
 
 # 1. Busca projetos no Notion
