@@ -80,44 +80,27 @@ def get_available_model():
     raise RuntimeError("Nenhum modelo de texto compatível encontrado.")
 
 
-def call_gemini(prompt):
+def call_gemini(prompt, max_retries=4):
     model_name = get_available_model()
     url = f"https://generativelanguage.googleapis.com/v1beta/{model_name}:generateContent?key={GEMINI_API_KEY}"
-    res = requests.post(
-        url,
-        json={"contents": [{"parts": [{"text": prompt}]}]},
-        timeout=60,
-    )
-    if not res.ok:
+
+    for attempt in range(1, max_retries + 1):
+        res = requests.post(
+            url,
+            json={"contents": [{"parts": [{"text": prompt}]}]},
+            timeout=60,
+        )
+        if res.ok:
+            return res.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+
+        if res.status_code in (429, 500, 503) and attempt < max_retries:
+            wait = attempt * 10
+            print(f"Gemini ocupado (HTTP {res.status_code}). Tentando novamente em {wait}s ({attempt}/{max_retries})...")
+            time.sleep(wait)
+            continue
+
         print("ERRO GEMINI:", res.text)
-    res.raise_for_status()
-    return res.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
-
-def get_repo_context(repo_name):
-    """Lista arquivos do repositório e lê trechos dos principais códigos."""
-    res = requests.get(
-        f"https://api.github.com/repos/{GITHUB_USER}/{repo_name}/contents",
-        headers=gh_headers,
-    )
-    if not res.ok:
-        return "No files found."
-
-    items = res.json()
-    file_list = [f"- {item['name']} ({item['type']})" for item in items]
-    snippets = []
-
-    for item in items:
-        if item["type"] == "file" and item["name"].lower().endswith(ALLOWED_EXTS):
-            if item["name"].lower().startswith("readme"):
-                continue
-            dl_url = item.get("download_url")
-            if dl_url and len(snippets) < 4:
-                file_res = requests.get(dl_url, timeout=15)
-                if file_res.ok:
-                    snippets.append(f"### File: {item['name']}\n```\n{file_res.text[:2000]}\n```")
-
-    return "Files:\n" + "\n".join(file_list) + "\n\n" + "\n\n".join(snippets)
-
+        res.raise_for_status()
 
 def detect_language(text):
     """Detecta se o README está em Português (PT) ou Inglês (EN)."""
