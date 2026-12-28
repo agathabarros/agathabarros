@@ -24,6 +24,12 @@
 ## 🚀 Featured Projects (Auto-synced)
 
 ### 📊 Data Analytics & BI
+- **[Analise Diagnostica De Churn De Clientes Google Merchandise Store](https://github.com/agathabarros/analise-diagnostica-de-churn-de-clientes-google-merchandise-store)**   
+  Análise Diagnóstica de Churn de Clientes – Google Merchandise Store — Data & Automation project.
+- **[Report Midia](https://github.com/agathabarros/report-midia)**   
+  Report Mídia — Data & Automation project.
+- **[Uma Analise De Dados Sobre Hype E Inovacao No Mercado De Wellness](https://github.com/agathabarros/uma-analise-de-dados-sobre-hype-e-inovacao-no-mercado-de-wellness)**   
+  Uma Análise de Dados sobre Hype e Inovação no Mercado de Wellness — Data & Automation project.
 - **[Abtest](https://github.com/agathabarros/ABTest)**   
   Data & Automation project.
 - **[Olist Project](https://github.com/agathabarros/olist_project)**   
