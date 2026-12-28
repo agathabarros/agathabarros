@@ -15,10 +15,10 @@ gh_headers = {
 ALLOWED_EXTS = (".py", ".sql", ".c", ".h", ".js", ".html", ".css", ".ipynb", ".txt", ".md")
 
 
-def get_readme_info(repo_name):
-    """Retorna (conteudo, sha) do README atual, se existir."""
+def get_file_info(repo_name, file_path):
+    """Retorna (conteudo, sha) de um arquivo no repo, ou ('', None) se não existir."""
     res = requests.get(
-        f"https://api.github.com/repos/{GITHUB_USER}/{repo_name}/readme",
+        f"https://api.github.com/repos/{GITHUB_USER}/{repo_name}/contents/{file_path}",
         headers=gh_headers,
     )
     if res.status_code == 200:
@@ -26,6 +26,29 @@ def get_readme_info(repo_name):
         content = base64.b64decode(data["content"]).decode("utf-8", errors="ignore")
         return content, data["sha"]
     return "", None
+
+
+def commit_file(repo_name, file_path, content, message, sha=None):
+    url = f"https://api.github.com/repos/{GITHUB_USER}/{repo_name}/contents/{file_path}"
+    payload = {
+        "message": message,
+        "content": base64.b64encode(content.encode("utf-8")).decode("utf-8"),
+    }
+    if sha:
+        payload["sha"] = sha
+    resp = requests.put(url, headers=gh_headers, json=payload)
+    resp.raise_for_status()
+
+
+def call_gemini(prompt):
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}"
+    res = requests.post(
+        url,
+        json={"contents": [{"parts": [{"text": prompt}]}]},
+        timeout=60,
+    )
+    res.raise_for_status()
+    return res.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
 
 
 def get_repo_context(repo_name):
@@ -43,7 +66,7 @@ def get_repo_context(repo_name):
 
     for item in items:
         if item["type"] == "file" and item["name"].lower().endswith(ALLOWED_EXTS):
-            if item["name"].lower() == "readme.md":
+            if item["name"].lower().startswith("readme"):
                 continue
             dl_url = item.get("download_url")
             if dl_url and len(snippets) < 4:
@@ -54,8 +77,18 @@ def get_repo_context(repo_name):
     return "Files:\n" + "\n".join(file_list) + "\n\n" + "\n\n".join(snippets)
 
 
-def generate_readme_with_gemini(repo, context):
-    """Chama a API do Gemini para gerar um README de portfólio em inglês."""
+def detect_language(text):
+    """Detecta se o README está em Português (PT) ou Inglês (EN)."""
+    prompt = f"""Detect the primary language of the following Markdown text.
+Reply with ONLY two letters: PT (if Portuguese) or EN (if English).
+
+Text:
+{text[:1000]}"""
+    lang = call_gemini(prompt).upper()
+    return "PT" if "PT" in lang else "EN"
+
+
+def generate_readme_en(repo, context):
     prompt = f"""You are a Senior Data & Analytics Engineer writing a concise, recruiter-ready GitHub README.md in English.
 Repository Name: {repo['name']}
 Description: {repo.get('description') or 'Not provided'}
@@ -73,32 +106,33 @@ Write a clean Markdown README with:
 6. ## How to Run
 
 Return ONLY the raw Markdown content, without wrapping it in ```markdown fences."""
-
-    url = f"[https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=](https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=){GEMINI_API_KEY}"
-    res = requests.post(
-        url,
-        json={"contents": [{"parts": [{"text": prompt}]}]},
-        timeout=60,
-    )
-    res.raise_for_status()
-    return res.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+    return call_gemini(prompt)
 
 
-def commit_readme(repo_name, content, sha=None):
-    url = f"[https://api.github.com/repos/](https://api.github.com/repos/){GITHUB_USER}/{repo_name}/contents/README.md"
-    payload = {
-        "message": "docs: generate initial README with AI",
-        "content": base64.b64encode(content.encode("utf-8")).decode("utf-8"),
-    }
-    if sha:
-        payload["sha"] = sha
-    resp = requests.put(url, headers=gh_headers, json=payload)
-    resp.raise_for_status()
+def translate_readme(content, target_lang):
+    lang_name = "English" if target_lang == "EN" else "Brazilian Portuguese"
+    prompt = f"""Translate the following GitHub README.md into natural, professional {lang_name}.
+Rules:
+- Keep ALL Markdown formatting, headings, badges, links, and image paths (like assets/...) EXACTLY intact.
+- Do NOT translate code inside code blocks (```...```), file names, or variable/SQL identifiers.
+- Remove any existing language switcher line at the very top (e.g., "🇺🇸 English | 🇧🇷 Português").
+- Return ONLY the raw translated Markdown, without wrapping it in ```markdown fences.
+
+README:
+{content}"""
+    return call_gemini(prompt)
 
 
-# Busca repositórios públicos com a tag "portfolio"
+def prepend_switcher(content, switcher_line, check_filename):
+    """Adiciona o link de idioma no topo apenas se ainda não existir."""
+    if check_filename in content[:300]:
+        return content
+    return f"{switcher_line}\n\n{content}"
+
+
+# 1. Busca repositórios públicos com a tag "portfolio"
 gh_res = requests.get(
-    f"[https://api.github.com/users/](https://api.github.com/users/){GITHUB_USER}/repos?per_page=100&sort=updated",
+    f"https://api.github.com/users/{GITHUB_USER}/repos?per_page=100&sort=updated",
     headers=gh_headers,
 )
 gh_res.raise_for_status()
@@ -110,14 +144,54 @@ repos = [
 
 for r in repos:
     name = r["name"]
-    current_readme, sha = get_readme_info(name)
+    readme, readme_sha = get_file_info(name, "README.md")
 
-    if len(current_readme.strip()) >= 150:
-        print(f"Pulando '{name}': já possui README completo.")
+    # Caso 1: Repositório sem README (ou muito curto) -> gera EN + traduz para PT
+    if len(readme.strip()) < 150:
+        print(f"[{name}] Sem README completo. Gerando em EN e PT-BR...")
+        context = get_repo_context(name)
+        en_content = generate_readme_en(r, context)
+        pt_content = translate_readme(en_content, "PT")
+
+        en_final = prepend_switcher(en_content, "🇺🇸 English | [🇧🇷 Português](README.pt-br.md)", "README.pt-br.md")
+        pt_final = prepend_switcher(pt_content, "[🇺🇸 English](README.md) | 🇧🇷 Português", "README.md")
+
+        commit_file(name, "README.md", en_final, "docs: generate English README with AI", readme_sha)
+        _, pt_sha = get_file_info(name, "README.pt-br.md")
+        commit_file(name, "README.pt-br.md", pt_final, "docs: generate Portuguese README with AI", pt_sha)
+        print(f"[{name}] README.md (EN) e README.pt-br.md criados!")
         continue
 
-    print(f"Gerando README para '{name}'...")
-    context = get_repo_context(name)
-    new_readme = generate_readme_with_gemini(r, context)
-    commit_readme(name, new_readme, sha)
-    print(f"README criado com sucesso em '{name}'!")
+    # Caso 2: Já tem README -> detecta idioma e cria a tradução que falta
+    lang = detect_language(readme)
+    if lang == "PT":
+        en_existing, _ = get_file_info(name, "README.en.md")
+        if en_existing.strip():
+            print(f"[{name}] Já possui README em PT e EN. Pulando...")
+            continue
+
+        print(f"[{name}] README em Português detectado. Criando README.en.md...")
+        en_content = translate_readme(readme, "EN")
+        en_final = prepend_switcher(en_content, "[🇧🇷 Português](README.md) | 🇺🇸 English", "README.md")
+        pt_updated = prepend_switcher(readme, "🇧🇷 Português | [🇺🇸 English](README.en.md)", "README.en.md")
+
+        commit_file(name, "README.en.md", en_final, "docs: add English README translation")
+        if pt_updated != readme:
+            commit_file(name, "README.md", pt_updated, "docs: add English language link to README", readme_sha)
+        print(f"[{name}] README.en.md criado com sucesso!")
+
+    else:  # EN
+        pt_existing, _ = get_file_info(name, "README.pt-br.md")
+        if pt_existing.strip():
+            print(f"[{name}] Já possui README em EN e PT-BR. Pulando...")
+            continue
+
+        print(f"[{name}] README em Inglês detectado. Criando README.pt-br.md...")
+        pt_content = translate_readme(readme, "PT")
+        pt_final = prepend_switcher(pt_content, "[🇺🇸 English](README.md) | 🇧🇷 Português", "README.md")
+        en_updated = prepend_switcher(readme, "🇺🇸 English | [🇧🇷 Português](README.pt-br.md)", "README.pt-br.md")
+
+        commit_file(name, "README.pt-br.md", pt_final, "docs: add Portuguese README translation")
+        if en_updated != readme:
+            commit_file(name, "README.md", en_updated, "docs: add Portuguese language link to README", readme_sha)
+        print(f"[{name}] README.pt-br.md criado com sucesso!")
