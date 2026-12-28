@@ -119,6 +119,31 @@ def detect_language(text):
     hits = sum(1 for m in pt_markers if m in sample)
     return "PT" if hits >= 2 else "EN"
 
+def get_repo_context(repo_name):
+    """Lista arquivos do repositório e lê trechos dos principais códigos."""
+    res = requests.get(
+        f"https://api.github.com/repos/{GITHUB_USER}/{repo_name}/contents",
+        headers=gh_headers,
+    )
+    if not res.ok:
+        return "No files found."
+
+    items = res.json()
+    file_list = [f"- {item['name']} ({item['type']})" for item in items]
+    snippets = []
+
+    for item in items:
+        if item["type"] == "file" and item["name"].lower().endswith(ALLOWED_EXTS):
+            if item["name"].lower().startswith("readme"):
+                continue
+            dl_url = item.get("download_url")
+            if dl_url and len(snippets) < 4:
+                file_res = requests.get(dl_url, timeout=15)
+                if file_res.ok:
+                    snippets.append(f"### File: {item['name']}\n```\n{file_res.text[:2000]}\n```")
+
+    return "Files:\n" + "\n".join(file_list) + "\n\n" + "\n\n".join(snippets)
+
 def generate_readme_en(repo, context):
     prompt = f"""You are a Senior Data & Analytics Engineer writing a concise, recruiter-ready GitHub README.md in English.
 Repository Name: {repo['name']}
