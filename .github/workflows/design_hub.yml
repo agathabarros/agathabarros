@@ -1,0 +1,19 @@
+name: Apply Portfolio Hub Design
+
+on:
+  workflow_dispatch:
+
+jobs:
+  design-hub:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests
+      - name: Apply Blue Ocean Design to Notion Hub
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_HUB_ID: ${{ secrets.NOTION_HUB_ID }}
+        run: python design_hub.py
