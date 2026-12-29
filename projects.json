@@ -1,0 +1,86 @@
+[
+  {
+    "name": "Olist Project",
+    "repo_name": "olist_project",
+    "url": "https://github.com/agathabarros/olist_project",
+    "homepage": "",
+    "description": "Data & Automation project.",
+    "pillar": "analytics",
+    "tech_stack": [],
+    "stars": 0,
+    "language": "Jupyter Notebook",
+    "updated_at": "2026-12-28T19:48:31Z"
+  },
+  {
+    "name": "Abtest",
+    "repo_name": "ABTest",
+    "url": "https://github.com/agathabarros/ABTest",
+    "homepage": "",
+    "description": "Data & Automation project.",
+    "pillar": "analytics",
+    "tech_stack": [],
+    "stars": 0,
+    "language": "Jupyter Notebook",
+    "updated_at": "2026-12-28T19:48:26Z"
+  },
+  {
+    "name": "Indicator Automation",
+    "repo_name": "indicator_automation",
+    "url": "https://github.com/agathabarros/indicator_automation",
+    "homepage": "",
+    "description": "Data & Automation project.",
+    "pillar": "automation",
+    "tech_stack": [],
+    "stars": 1,
+    "language": "Jupyter Notebook",
+    "updated_at": "2026-12-28T19:48:21Z"
+  },
+  {
+    "name": "Philosophers",
+    "repo_name": "philosophers",
+    "url": "https://github.com/agathabarros/philosophers",
+    "homepage": "",
+    "description": "Data & Automation project.",
+    "pillar": "app",
+    "tech_stack": [],
+    "stars": 0,
+    "language": "C",
+    "updated_at": "2026-12-28T19:48:14Z"
+  },
+  {
+    "name": "Uma Analise De Dados Sobre Hype E Inovacao No Mercado De Wellness",
+    "repo_name": "uma-analise-de-dados-sobre-hype-e-inovacao-no-mercado-de-wellness",
+    "url": "https://github.com/agathabarros/uma-analise-de-dados-sobre-hype-e-inovacao-no-mercado-de-wellness",
+    "homepage": "",
+    "description": "Uma Análise de Dados sobre Hype e Inovação no Mercado de Wellness — Data & Automation project.",
+    "pillar": "analytics",
+    "tech_stack": [],
+    "stars": 0,
+    "language": "",
+    "updated_at": "2026-12-28T19:45:41Z"
+  },
+  {
+    "name": "Report Midia",
+    "repo_name": "report-midia",
+    "url": "https://github.com/agathabarros/report-midia",
+    "homepage": "",
+    "description": "Report Mídia — Data & Automation project.",
+    "pillar": "analytics",
+    "tech_stack": [],
+    "stars": 0,
+    "language": "",
+    "updated_at": "2026-12-28T19:45:32Z"
+  },
+  {
+    "name": "Analise Diagnostica De Churn De Clientes Google Merchandise Store",
+    "repo_name": "analise-diagnostica-de-churn-de-clientes-google-merchandise-store",
+    "url": "https://github.com/agathabarros/analise-diagnostica-de-churn-de-clientes-google-merchandise-store",
+    "homepage": "",
+    "description": "Análise Diagnóstica de Churn de Clientes – Google Merchandise Store — Data & Automation project.",
+    "pillar": "analytics",
+    "tech_stack": [],
+    "stars": 0,
+    "language": "",
+    "updated_at": "2026-12-28T19:45:15Z"
+  }
+]
